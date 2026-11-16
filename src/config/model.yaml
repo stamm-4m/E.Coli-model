@@ -91,8 +91,8 @@ model_instructions:
       source: function
       path: src.model.core.kinetics
       function: mu_fun
-      estimation: true
-      residual: rX
+      estimation: true # estimation in datatreatment
+      residual: rX # how it will be computed
     mu_max:
       source: function
       path: src.model.core.kinetics

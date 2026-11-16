@@ -75,12 +75,13 @@ data_treatment:
         - 6  # (3, 5)
         constrains:
           initial_condition: true
-          lower_bound_initial: true
+          lower_bound_initial: false # true
           final_maximum: true
     S:
       smooth_crit:
         monotonicity: decreasing
-        positivity_end: true
+        positive_end: true
+        positive_criteria: 0.001
         bounds: 
         - 0.01 
         - 3   # (0.01, 1)  
@@ -89,10 +90,14 @@ data_treatment:
     P:
       smooth_crit:
         monotonicity: increasing
-        positivity_start: true
+        positive_start: true
+        positive_criteria: 0
         bounds: 
         - 0.0001 
         - 0.01 # (0.00001,0.001)
+        constrains:
+          initial_condition: true
+          lower_bound_initial: true
     V:
       smooth_crit:
         monotonicity: None # increasing
@@ -103,7 +108,7 @@ data_treatment:
           initial_condition: true
   non_states:
     default:
-      smooth_method: savgol
+      smooth_method: None #  savgol # 
       window: 11
       order: 4
 

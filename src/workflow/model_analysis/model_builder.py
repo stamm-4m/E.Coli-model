@@ -125,11 +125,11 @@ class ModelBuilderWorkflow:
         code.append(f"    {', '.join(generation_names)} = ri")
         code.append("")
 
-        deriv_names = [f'd{s}dt'for s in state_names]
+        deriv_names = [f'd{s}dt'for s in state_names+[volume['name']]]
         code.append(f"    {', '.join(deriv_names)} = derivatives")
         code.append("")
 
-        code.extend(self._build_volume_balance(volume))
+        code.extend(self._build_volume_balance(volume, dV_exp = True))
         code.append("")
 
         residuals = []
@@ -286,12 +286,13 @@ class ModelBuilderWorkflow:
         return code
 
     # ================= VOLUME ======================
-    def _build_volume_balance(self, volume):
+    def _build_volume_balance(self, volume, dV_exp = False):
         code = []
-        # ----- volume -----
-        function = (volume["feeds"]["flowrate"]["function"])
         species = (volume["feeds"]["species"][0])
-        code.append(f"    dVdt = {function}(t, br_id, '{species}')")
+        if dV_exp == False:
+            # ----- volume -----
+            function = (volume["feeds"]["flowrate"]["function"])
+            code.append(f"    dVdt = {function}(t, br_id, '{species}')")
         # ----- titer -----
         titer = (volume["feeds"]["concentration"][species]["name"])
         titer_function = (volume["feeds"]["concentration"][species]["function"])

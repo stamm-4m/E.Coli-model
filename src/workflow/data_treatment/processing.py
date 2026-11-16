@@ -39,13 +39,15 @@ def processing_data(datasets, model_path):
 
             # Estimate ri
             # ri_solution = least_squares(ri_residual, x0=np.zeros(len(generation_names)), args=(t, state, derivatives, br_id))
-            ri_solution = fsolve(ri_residual, x0=np.zeros(len(generation_names)), args=(t, state, derivatives, br_id))
-            ri = ri_solution.x
+            ri_solution = fsolve(ri_residual, x0=0.5*np.ones(len(generation_names)), args=(t, state, derivatives, br_id))
+            ri = ri_solution # .x
+            ri = np.where(ri < 1e-8, 0.0, ri)
 
             # Estimate kinetic parameters
             # kinetics_solution = least_squares(kinetics_residual, x0=np.zeros(len(kinetic_names)), args=(state, ri, br_id))
-            kinetics_solution = fsolve(kinetics_residual, x0=np.zeros(len(kinetic_names)), args=(state, ri, br_id))
-            kinetics = kinetics_solution.x
+            kinetics_solution = fsolve(kinetics_residual, x0=0.5*np.ones(len(kinetic_names)), args=(state, ri, br_id))
+            kinetics = kinetics_solution # .x
+            kinetics = np.where(kinetics < 1e-8, 0.0, kinetics)
             
             row_result = {}
             row_result.update(dict(zip(generation_names, ri)))
@@ -70,6 +72,6 @@ def build_row_inputs(row, model_ins):
     t = row[time_var]
 
     state = np.array([ row[var] for var in state_names + [volume_name] ])
-    derivatives = np.array([ row[f"d{var}dt"] for var in state_names ])
+    derivatives = np.array([ row[f"d{var}dt"] for var in state_names + [volume_name] ])
 
     return t, state, derivatives

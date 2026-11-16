@@ -15,6 +15,6 @@ statistics:
     std: 3.7653111358974543
   treated:
     info: if 'smooth = True' refers to smoothed data
-    mean: 2.7352017830627924
-    std: 3.7706061280022523
-  MAPE_raw_vs_treated: 161.78163453134843
+    mean: 2.730742776406413
+    std: 3.7763042068484687
+  MAPE_raw_vs_treated: 43.76254823478195

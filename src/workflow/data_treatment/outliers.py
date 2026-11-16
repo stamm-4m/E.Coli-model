@@ -10,7 +10,7 @@ Date: 01/09/2026
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from src.utils.io import save_yaml, get_br_id, timer
+from src.utils.io import save_yaml, load_yaml, get_br_id, timer
 from src.utils.metrics_io import compute_metrics, safe_mape, fun_mase
 from src.workflow.data_treatment.plots_outlier_derivative import plot_outlier_diagnostics, plot_all_derivatives
 # from src.workflow.data_treatment.processing import add_T_ind
@@ -47,10 +47,6 @@ def outliers_and_smoothing(datasets, time_col="time", variable_list=None, ignore
         br_id = dataset.br_id
         print(f"Processing dataset: {br_id}")
 
-        # if br_id in ("BR06", "BR07", "BR08"):
-        #     # dataset = dataset.drop(dataset.index[-1])
-        #     dataset.df.drop(dataset.df.index[-1], inplace=True)
-
         br_results_dir = f"{results_root}/{br_id}"
         all_metrics[br_id] = {}
 
@@ -65,48 +61,53 @@ def outliers_and_smoothing(datasets, time_col="time", variable_list=None, ignore
 
         for variable_col in variable_list:
 
-            if variable_col in ignore_vars:
-                continue
+            if variable_col not in ignore_vars:
+                variable_results_dir = f"{br_results_dir}/{variable_col}"
 
-            variable_results_dir = f"{br_results_dir}/{variable_col}"
-
-            # -------- Treatment data execution --------
-            x_smooth, x_replaced, dxdt_smooth, dxdt_replaced, outliers, metrics, time = treat_data(
-                    df=dataset.df, time_col=time_col,
-                    variable_col=variable_col,file_id=br_id,
-                    results_dir=variable_results_dir,smooth=smooth, 
-                    state_variables = states_variables, 
-                    non_states_cfg = non_states_cfg # type: ignore
-                )
+                # -------- Treatment data execution --------
+                x_smooth, x_replaced, dxdt_smooth, dxdt_replaced, outliers, metrics, time = treat_data(
+                        df=dataset.df, time_col=time_col,
+                        variable_col=variable_col,file_id=br_id,
+                        results_dir=variable_results_dir,smooth=smooth, 
+                        state_variables = states_variables, 
+                        non_states_cfg = non_states_cfg # type: ignore
+                    )
+                
+                # -------- Save metrics --------
+                all_metrics[br_id][variable_col] = metrics
+                # if metrics["outliers"]["present"]:
+                #     all_metrics[br_id][variable_col] = metrics
             
-            # -------- Save metrics --------
-            all_metrics[br_id][variable_col] = metrics
-            # if metrics["outliers"]["present"]:
-            #     all_metrics[br_id][variable_col] = metrics
 
-            # -------- Save smoothed data --------
-            smoothed_datasets[br_id][variable_col] = x_smooth
-            smoothed_datasets[br_id][f"d{variable_col}dt"] = dxdt_smooth
-            smoothed_datasets[br_id][f"d2{variable_col}dt2"] = np.gradient(dxdt_smooth, time, edge_order=2) 
+                # -------- Save smoothed data --------
+                smoothed_datasets[br_id][variable_col] = x_smooth
+                smoothed_datasets[br_id][f"d{variable_col}dt"] = dxdt_smooth
+                smoothed_datasets[br_id][f"d2{variable_col}dt2"] = np.gradient(dxdt_smooth, time, edge_order=2) 
 
-            replaced_datasets[br_id][variable_col] = x_replaced
-            replaced_datasets[br_id][f"d{variable_col}dt"] = dxdt_replaced
-            replaced_datasets[br_id][f"d2{variable_col}dt2"] = np.gradient(dxdt_replaced, time, edge_order=2) 
+                replaced_datasets[br_id][variable_col] = x_replaced
+                replaced_datasets[br_id][f"d{variable_col}dt"] = dxdt_replaced
+                replaced_datasets[br_id][f"d2{variable_col}dt2"] = np.gradient(dxdt_replaced, time, edge_order=2) 
 
-            plots_dict[variable_col] = {
-                "signal": {
-                    "replaced": x_replaced,
-                    "smooth": x_smooth,
-                },
-                "derivatives": {
-                    "replaced": dxdt_replaced,
-                    "smooth": dxdt_smooth,
-                },
-                "second_derivatives": {
-                    "replaced": np.gradient(dxdt_replaced, time, edge_order=2) ,
-                    "smooth": np.gradient(dxdt_smooth, time, edge_order=2) ,
-                },
-            }
+
+                plots_dict[variable_col] = {
+                    "signal": {
+                        "replaced": x_replaced,
+                        "smooth": x_smooth,
+                    },
+                    "derivatives": {
+                        "replaced": dxdt_replaced,
+                        "smooth": dxdt_smooth,
+                    },
+                    "second_derivatives": {
+                        "replaced": np.gradient(dxdt_replaced, time, edge_order=2) ,
+                        "smooth": np.gradient(dxdt_smooth, time, edge_order=2) ,
+                    },
+                }
+
+            elif variable_col != time_col:
+                x = dataset.df[variable_col].to_numpy()
+                replaced_datasets[br_id][variable_col] = x
+                smoothed_datasets[br_id][variable_col] = x
         
         plot_variables = list(states_variables.keys())
         if plot_variables != None:
@@ -197,8 +198,6 @@ def treat_data(df, time_col, variable_col, file_id=None, results_dir=False,
     dxdt_replaced = np.gradient(x_replaced, time, edge_order=2) 
 
     # --- Special Outlier replacement (Biomass and Protein titers) --- end of the code if necessary
-
-    # --- Smoothing (Savitzky–Golay) ---
     state_variables_list = list(state_variables.keys())
 
     if smooth and variable_col in state_variables_list:
@@ -213,18 +212,19 @@ def treat_data(df, time_col, variable_col, file_id=None, results_dir=False,
         monotonicity = smooth_crit.get("monotonicity", None)
         positive_start = smooth_crit.get("positive_start",False)
         positive_end = smooth_crit.get("positive_end",False)
+        # positive_criteria = smooth_crit.get("positive_criteria", None)
 
         iso = IsotonicRegression(increasing = (monotonicity == "increasing"))
 
         if positive_start:
-            mask = x_replaced > 0
+            mask = x_replaced > smooth_crit["positive_criteria"]
             if mask.any():
                 idx_start = np.where(mask)[0][0]
                 x_in = x_replaced[idx_start-1:]
                 t_in = time[idx_start-1:]
         
         if positive_end:
-            mask = x_replaced > 1e-3
+            mask = x_replaced > smooth_crit["positive_criteria"]
             if mask.any():
                 idx_end = np.where(mask)[0][-2]
                 x_in = x_replaced[:idx_end+2]
@@ -256,9 +256,16 @@ def treat_data(df, time_col, variable_col, file_id=None, results_dir=False,
             dxdt_smooth = output_dic["dxdt"]
         
     else:
+        # --- Smoothing (Savitzky–Golay) ---
         cfg = non_states_cfg["default"]
-        x_smooth = savgol_filter(x_replaced,cfg["window"],cfg["order"])
-        dxdt_smooth = np.gradient(x_smooth,time, edge_order=2 )
+        if cfg['smooth_method'] == "None":
+            x_smooth = x_replaced
+            dxdt_smooth = np.gradient(x_smooth, time, edge_order=2)
+        elif cfg['smooth_method'] == "savgol":
+            x_smooth = savgol_filter(x_replaced, cfg["window"], cfg["order"])
+            dxdt_smooth = np.gradient(x_smooth, time, edge_order=2)
+        else:
+            raise ValueError("Smooth method is not correctly defined")
         
     # --- Metrics for smoothing and outlier replacement ---
     # mape = np.mean(np.abs((x - x_smooth) / (x + eps))) * 100    
@@ -401,29 +408,44 @@ def smooth_and_differentiate(t, x, smooth_crit=None, plot=False,
     else:
         bounds = tuple(bounds)
 
-    optimization = minimize_scalar(
-        spline_objective_function,
-        bounds=bounds,
-        method="bounded",
-        args=(t, x, monotonicity),
-    )
-
-    s_opt = float(optimization.x)
-
-    # Final spline fitting using the same iterative penalty
-    spline = UnivariateSpline(t, x, s=s_opt)
-    x_smooth = spline(t)
-    
-    # --- Final constrains ---
+        # --- Final constrains ---
     constraints = smooth_crit.get("constraints",{})
 
-    if constraints.get("initial_condition",False):
-        x_smooth[0] = x_replaced[0]
+    if constraints.get("initial_condition", False):
+        weight = np.ones_like(x, dtype=float)
+        weight[0] = 0.0
+
+        optimization = minimize_scalar(
+            spline_objective_function,
+            bounds=bounds,
+            method="bounded",
+            args=(t, x, monotonicity, weight),
+        )
+
+        s_opt = float(optimization.x)
+
+        # Final spline fitting using the same iterative penalty
+        spline = UnivariateSpline(t, x, w=weight, s=s_opt)
+        x_smooth = spline(t)
+    else:
+        optimization = minimize_scalar(
+            spline_objective_function,
+            bounds=bounds,
+            method="bounded",
+            args=(t, x, monotonicity),
+        )
+
+        s_opt = float(optimization.x)
+
+        # Final spline fitting using the same iterative penalty
+        spline = UnivariateSpline(t, x, s=s_opt)
+        x_smooth = spline(t)
+
 
     if constraints.get("lower_bound_initial", False):
         x_smooth = np.maximum(x_smooth,x_replaced[0])
 
-    if constraints.get("final_maximum",False):
+    if constraints.get("final_maximum", False):
         i_max = np.argmax(x_smooth)
         if i_max != len(x_smooth)-1:
             x_smooth[-1] = x_smooth[i_max]
@@ -448,7 +470,7 @@ def smooth_and_differentiate(t, x, smooth_crit=None, plot=False,
         "figure": fig,
     }
 
-def spline_objective_function(s, t, x, monotonicity = None):
+def spline_objective_function(s, t, x, monotonicity = None, weight = None):
     """
     Original objective function used to select s.
 
@@ -456,7 +478,7 @@ def spline_objective_function(s, t, x, monotonicity = None):
     1. Difference between the numerical derivative and the spline derivative.
     2. Penalty for oscillations in the second-derivative sign.
     """
-    spline = UnivariateSpline(t, x, s=s)
+    spline = UnivariateSpline(t, x, s=s, w = weight)
     x_pred = spline(t)
 
     dxdt_pred = np.gradient(x_pred, t, edge_order=2)

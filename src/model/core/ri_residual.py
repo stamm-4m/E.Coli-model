@@ -9,9 +9,8 @@ def ri_residual(ri, t, state, derivatives, br_id):
 
     rX, rS, rP = ri
 
-    dXdt, dSdt, dPdt = derivatives
+    dXdt, dSdt, dPdt, dVdt = derivatives
 
-    dVdt = feed_profile(t, br_id, 'S')
     Sf = feed_concentration_profile(t, br_id, 'S')
 
 
