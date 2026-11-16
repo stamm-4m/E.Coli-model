@@ -129,7 +129,7 @@ class ModelBuilderWorkflow:
         code.append(f"    {', '.join(deriv_names)} = derivatives")
         code.append("")
 
-        code.extend(self._build_volume_balance(volume, dV_exp = True))
+        code.extend(self._build_volume_balance(volume)) # , dV_exp = True))
         code.append("")
 
         residuals = []

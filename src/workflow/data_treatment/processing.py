@@ -41,7 +41,8 @@ def processing_data(datasets, model_path):
             # ri_solution = least_squares(ri_residual, x0=np.zeros(len(generation_names)), args=(t, state, derivatives, br_id))
             ri_solution = fsolve(ri_residual, x0=0.5*np.ones(len(generation_names)), args=(t, state, derivatives, br_id))
             ri = ri_solution # .x
-            ri = np.where(ri < 1e-8, 0.0, ri)
+            ri = np.where(abs(ri) < 1e-8, 0.0, ri)
+            ri[-1] = max(ri[-1], 0.0) # rp 
 
             # Estimate kinetic parameters
             # kinetics_solution = least_squares(kinetics_residual, x0=np.zeros(len(kinetic_names)), args=(state, ri, br_id))

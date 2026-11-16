@@ -66,6 +66,7 @@ data_treatment:
     - A
     - S0
     - SF
+    # - V
   states:
     X:
       smooth_crit:
@@ -79,9 +80,9 @@ data_treatment:
           final_maximum: true
     S:
       smooth_crit:
-        monotonicity: decreasing
+        monotonicity: None # decreasing
         positive_end: true
-        positive_criteria: 0.001
+        positive_criteria: 0.0001
         bounds: 
         - 0.01 
         - 3   # (0.01, 1)  
@@ -98,19 +99,19 @@ data_treatment:
         constrains:
           initial_condition: true
           lower_bound_initial: true
-    V:
-      smooth_crit:
-        monotonicity: None # increasing
-        bounds: 
-        - 0.0001 
-        - 0.01 #  (0.0001,0.01)
-        constrains:
-          initial_condition: true
+    # V:
+    #   smooth_crit:
+    #     monotonicity: None # increasing
+    #     bounds: 
+    #     - 0.0001 
+    #     - 0.01 #  (0.0001,0.01)
+    #     constrains:
+    #       initial_condition: true
   non_states:
     default:
       smooth_method: None #  savgol # 
-      window: 11
-      order: 4
+      # window: 11
+      # order: 4
 
 estimation:
   parameters: # "alpha", "gamma_1","Ap_1","gamma_2", "Ap_2","sigma"

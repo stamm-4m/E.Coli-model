@@ -13,9 +13,9 @@ BR01:
         std: 3.3110562683512894
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 2.4225058493306793
-        std: 3.2620811141985824
-      MAPE_raw_vs_treated: 703.4066041048933
+        mean: 2.39444247188737
+        std: 3.2990204147801294
+      MAPE_raw_vs_treated: 245.22980108027267
   X:
     file: BR01
     variable: X
@@ -54,21 +54,19 @@ BR01:
     file: BR01
     variable: V
     outliers:
-      present: true
-      count: 1
-      indices:
-      - 7
-      replacement_methods:
-        7: movmedian
+      present: false
+      count: 0
+      indices: []
+      replacement_methods: {}
     statistics:
       raw:
-        mean: 1.6320295828168105
-        std: 0.08577852937911977
+        mean: 1.7083761052631576
+        std: 0.061001702875191355
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 1.6330142542556458
-        std: 0.08433389555251736
-      MAPE_raw_vs_treated: 0.46806712114942345
+        mean: 1.7083761052631576
+        std: 0.061001702875191355
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR01
     variable: T
@@ -165,13 +163,13 @@ BR02:
       replacement_methods: {}
     statistics:
       raw:
-        mean: 1.582800925344012
-        std: 0.10431532109068187
+        mean: 1.7056009616511505
+        std: 0.13962024101558124
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 1.582800925344012
-        std: 0.1022279011053924
-      MAPE_raw_vs_treated: 0.6238771957269592
+        mean: 1.7056009616511505
+        std: 0.13962024101558124
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR02
     variable: T
@@ -268,13 +266,13 @@ BR03:
       replacement_methods: {}
     statistics:
       raw:
-        mean: 1.5950974081420568
-        std: 0.08167983696374527
+        mean: 1.8299589535366931
+        std: 0.21638082724103858
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 1.595097408142057
-        std: 0.07719275216306751
-      MAPE_raw_vs_treated: 1.0679765570565936
+        mean: 1.8299589535366931
+        std: 0.21638082724103858
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR03
     variable: T
@@ -330,9 +328,9 @@ BR04:
         std: 3.7653111358974543
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 2.730742776406413
-        std: 3.7763042068484687
-      MAPE_raw_vs_treated: 43.76254823478195
+        mean: 2.730769341269387
+        std: 3.77597860664685
+      MAPE_raw_vs_treated: 42.45338592935281
   X:
     file: BR04
     variable: X
@@ -377,13 +375,13 @@ BR04:
       replacement_methods: {}
     statistics:
       raw:
-        mean: 1.6069010923098777
-        std: 0.07744154185994265
+        mean: 1.731974168320106
+        std: 0.09660443900173826
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 1.6069010923098772
-        std: 0.07151944931928285
-      MAPE_raw_vs_treated: 1.0440595486179507
+        mean: 1.731974168320106
+        std: 0.09660443900173826
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR04
     variable: T
@@ -492,13 +490,13 @@ BR05:
       replacement_methods: {}
     statistics:
       raw:
-        mean: 1.5781060736314696
-        std: 0.07711515786978261
+        mean: 1.6990531051587305
+        std: 0.07697729521952874
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 1.5781060736314696
-        std: 0.0724811430116824
-      MAPE_raw_vs_treated: 0.9568358905471324
+        mean: 1.6990531051587305
+        std: 0.07697729521952874
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR05
     variable: T
@@ -595,23 +593,19 @@ BR06:
     file: BR06
     variable: V
     outliers:
-      present: true
-      count: 2
-      indices:
-      - 15
-      - 27
-      replacement_methods:
-        15: movmedian
-        27: mean
+      present: false
+      count: 0
+      indices: []
+      replacement_methods: {}
     statistics:
       raw:
-        mean: 1.9972775513138177
-        std: 0.18545325615439687
+        mean: 2.1613175109126983
+        std: 0.26745623028259163
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 1.9953260740839558
-        std: 0.18157474758589218
-      MAPE_raw_vs_treated: 0.4957187990354414
+        mean: 2.1613175109126983
+        std: 0.26745623028259163
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR06
     variable: T
@@ -706,21 +700,19 @@ BR07:
     file: BR07
     variable: V
     outliers:
-      present: true
-      count: 1
-      indices:
-      - 26
-      replacement_methods:
-        26: mean
+      present: false
+      count: 0
+      indices: []
+      replacement_methods: {}
     statistics:
       raw:
-        mean: 2.0778079640707308
-        std: 0.2776447218258339
+        mean: 2.0083721769547327
+        std: 0.18422786307535502
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 2.076013613005598
-        std: 0.2734604763211217
-      MAPE_raw_vs_treated: 0.7390279589233583
+        mean: 2.0083721769547327
+        std: 0.18422786307535502
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR07
     variable: T
@@ -815,21 +807,19 @@ BR08:
     file: BR08
     variable: V
     outliers:
-      present: true
-      count: 1
-      indices:
-      - 24
-      replacement_methods:
-        24: mean
+      present: false
+      count: 0
+      indices: []
+      replacement_methods: {}
     statistics:
       raw:
-        mean: 2.0125462899919864
-        std: 0.19343072840312525
+        mean: 2.0798649677777776
+        std: 0.2129179443491587
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 2.011006834020617
-        std: 0.18988569913687886
-      MAPE_raw_vs_treated: 0.5956242233802012
+        mean: 2.0798649677777776
+        std: 0.2129179443491587
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR08
     variable: T
@@ -884,8 +874,8 @@ BR09:
       treated:
         info: if 'smooth = True' refers to smoothed data
         mean: 1.02496
-        std: 2.536284798361572
-      MAPE_raw_vs_treated: 1.9816987079352952
+        std: 2.5376990756194875
+      MAPE_raw_vs_treated: 5.644245168404456e-15
   X:
     file: BR09
     variable: X
@@ -930,13 +920,13 @@ BR09:
       replacement_methods: {}
     statistics:
       raw:
-        mean: 2.1183737764099613
-        std: 0.25625543161057607
+        mean: 2.0824497388888887
+        std: 0.206762890901001
       treated:
         info: if 'smooth = True' refers to smoothed data
-        mean: 2.118373776409961
-        std: 0.2548948889393837
-      MAPE_raw_vs_treated: 0.4698600297695624
+        mean: 2.0824497388888887
+        std: 0.206762890901001
+      MAPE_raw_vs_treated: 0.0
   T:
     file: BR09
     variable: T
